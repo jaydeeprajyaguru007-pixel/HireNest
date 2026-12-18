@@ -115,23 +115,43 @@ export const login = async (req, res) => {
             profile: user.profile
         }
 
-        return res.status(200).cookie("token", token, { maxAge: 1 * 24 * 60 * 60 * 1000, httpOnly: true, sameSite: 'strict' }).json({
+        const isProd = Boolean(process.env.VERCEL || process.env.NODE_ENV === "production");
+        return res.status(200).cookie("token", token, {
+            maxAge: 1 * 24 * 60 * 60 * 1000,
+            httpOnly: true,
+            sameSite: isProd ? "none" : "lax",
+            secure: isProd,
+        }).json({
             message: `Welcome back ${user.fullName}`,
             user,
             success: true
         })
     } catch (error) {
         console.log(error);
+        return res.status(500).json({
+            message: "Something went wrong",
+            success: false
+        });
     }
 }
 export const logout = async (req, res) => {
     try {
-        return res.status(200).cookie("token", "", { maxAge: 0 }).json({
+        const isProd = Boolean(process.env.VERCEL || process.env.NODE_ENV === "production");
+        return res.status(200).cookie("token", "", {
+            maxAge: 0,
+            httpOnly: true,
+            sameSite: isProd ? "none" : "lax",
+            secure: isProd,
+        }).json({
             message: "Logged out successfully.",
             success: true
         })
     } catch (error) {
         console.log(error);
+        return res.status(500).json({
+            message: "Something went wrong",
+            success: false
+        });
     }
 }
 export const updateProfile = async (req, res) => {

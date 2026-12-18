@@ -1,4 +1,4 @@
-const API_ENDPOINT=import.meta.env.VITE_BACKEND_URL
+const API_ENDPOINT = import.meta.env.VITE_BACKEND_URL || "/api/v1";
 
 
 export const USER_API_END_POINT = API_ENDPOINT + "/user" ;
